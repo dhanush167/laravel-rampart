@@ -109,15 +109,14 @@ ways to install, how to turn enforcement on, and troubleshooting.
 
 ```bash
 composer config repositories.rampart vcs https://github.com/dhanush167/laravel-rampart
-composer require dhanush167/laravel-rampart dev-phase-6-release
+composer require dhanush167/laravel-rampart:dev-main
 ```
 
-`phase-6-release` is the branch this page describes. `main` still holds the first version, without
-the firewall or the fixes since; use `dev-main` once the release is merged into it.
+`:dev-main` is needed because no release is tagged yet: without it Composer finds no stable
+version and stops. Run Composer with PHP 8.4 or newer: `php -v` shows which one it will use.
 
-Once the package is listed on Packagist, `composer require dhanush167/laravel-rampart`
-on its own is enough, and a tagged release can be required as `^2.0`. Run Composer with PHP 8.4
-or newer: `php -v` shows which one it will use.
+Is `dhanush167/laravel-threat-detection` installed already? That is this package under its old
+name. [Swap it](UPGRADING.md#the-package-has-a-new-name) instead.
 
 **2. Publish the migrations and run them.** This step is required: without it
 the detections have nowhere to go, and the only trace is an error in
@@ -203,6 +202,9 @@ agent. A few things to know when testing:
   `enabled_environments` (`production`, `staging` and `local` by default).
 
 ## Updating
+
+If `composer.json` still says `dhanush167/laravel-threat-detection`,
+[swap the name](UPGRADING.md#the-package-has-a-new-name) first.
 
 ```bash
 composer update dhanush167/laravel-rampart

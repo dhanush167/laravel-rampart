@@ -1,7 +1,13 @@
 # Laravel Threat Detection → Application-Layer WAF
 
 **Architecture review, roadmap and implementation plan**
-Reviewed: `main` @ `5b55a03`, 18 Dec 2026. Status: **proposal, waiting for approval. No source code was changed.**
+Reviewed: `main` @ `5b55a03`, 18 Dec 2026. Status: **carried out. Phases 0 to 6 are in the code.**
+
+> This is the review as it was written, before any of the work. "Today", "does not
+> have" and the findings below describe the package at that commit, not as it is now,
+> and file and line references are to that commit too. Not every proposal was built as
+> written: [CHANGELOG.md](CHANGELOG.md) says what each phase delivered and what was
+> left out. For how enforcement works now, see [docs/enforcement.md](docs/enforcement.md).
 
 ---
 

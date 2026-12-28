@@ -11,17 +11,29 @@ one**. Later versions of this package list what they need below.
 other in Composer; nothing else in your application changes. The commands, the config file, the
 environment variables, the tables and the PHP namespace keep the names they had.
 
-```bash
-composer remove dhanush167/laravel-threat-detection --no-scripts
-composer require dhanush167/laravel-rampart
-```
+Back up `composer.json`, `composer.lock` and `vendor` first, and try it on a staging copy. On a
+live site, run `php artisan down` before and `php artisan up` after.
 
-If you install it from GitHub, first point Composer at the renamed repository:
+Point Composer at the renamed repository. `threat-detection` is the name the old one was given when
+it was added; look under `repositories` in `composer.json` if yours is called something else:
 
 ```bash
 composer config --unset repositories.threat-detection
 composer config repositories.rampart vcs https://github.com/dhanush167/laravel-rampart
 ```
+
+Then swap the two in one step:
+
+```bash
+composer remove dhanush167/laravel-threat-detection --no-update
+composer require dhanush167/laravel-rampart:dev-main
+```
+
+Keep `--no-update`. It leaves the old package in place until the new one is ready; without it the
+application is left with neither, and fails on every request while `bootstrap/app.php` names the
+middleware. `:dev-main` is needed until a release is tagged.
+
+Finish with the commands under [Updating](README.md#updating), after `composer update`.
 
 ## From 1.x to 2.0
 
@@ -31,10 +43,11 @@ with `ThreatDetectionMiddleware`, it still only records. What changes for everyo
 that it records more (more of each request is read, and some rules that could never
 fire now do), and that it needs PHP 8.4.
 
-The short version, for a typical upgrade:
+The short version, for a typical upgrade, once you have
+[swapped the package name](#the-package-has-a-new-name):
 
 ```bash
-composer require dhanush167/laravel-rampart:^2.0
+composer require dhanush167/laravel-rampart:dev-main
 php artisan vendor:publish --tag=threat-detection-migrations
 php artisan migrate
 php artisan threat-detection:doctor
@@ -128,8 +141,9 @@ are no longer supported and Composer will refuse to install the package on them.
 ### 2. Swap the package
 
 ```bash
-composer remove jayanta/laravel-threat-detection
-composer require dhanush167/laravel-rampart
+composer config repositories.rampart vcs https://github.com/dhanush167/laravel-rampart
+composer remove jayanta/laravel-threat-detection --no-update
+composer require dhanush167/laravel-rampart:dev-main
 ```
 
 The PHP namespace changed from `JayAnta\ThreatDetection` to

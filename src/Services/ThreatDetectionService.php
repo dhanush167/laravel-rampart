@@ -112,9 +112,10 @@ class ThreatDetectionService
     /**
      * Whether the IP is on the static operator denylist (exact or CIDR).
      *
-     * The package never acts on this itself — it exposes the decision so
-     * operators can enforce it in their own middleware (see the README
-     * recipe). The whitelist wins on overlap.
+     * This only answers the question. FirewallMiddleware refuses these
+     * addresses in `enforce` mode; the passive middleware never does, and an
+     * application can act on the answer in its own middleware (see "Acting on
+     * the data" in docs/operations.md). The whitelist wins on overlap.
      */
     public function isBlocklisted(string $ip): bool
     {

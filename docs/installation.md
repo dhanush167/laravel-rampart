@@ -43,23 +43,24 @@ The package is installed from its GitHub repository. Tell Composer where it is, 
 
 ```bash
 composer config repositories.rampart vcs https://github.com/dhanush167/laravel-rampart
-composer require dhanush167/laravel-rampart dev-phase-6-release
+composer require dhanush167/laravel-rampart:dev-main
 ```
 
-`phase-6-release` is the branch this guide describes. `main` still holds the first version, without
-the firewall or the fixes since, until the release is merged into it.
+`:dev-main` is needed because no release is tagged yet: without it Composer finds no stable version
+and stops. If `dhanush167/laravel-threat-detection` is installed already, that is this package under
+its old name: [swap it](../UPGRADING.md#the-package-has-a-new-name) instead.
 
 What to put after the package name:
 
 | You want | Require |
 |---|---|
-| The code this guide describes | `dev-phase-6-release` |
-| The latest code on `main`, once the release is merged into it | `dev-main` |
+| The code this guide describes, the latest on `main` | `dev-main` |
 | Another branch | `dev-` and the branch name |
 | A fixed release, once one is tagged | `^2.0` (see [tagging a release](#tagging-a-release)) |
 
 A `dev-` version follows the branch: `composer update dhanush167/laravel-rampart` pulls
-whatever is on it now. Use a tag in production, so an update never surprises you.
+whatever is on it now. `composer.lock` holds the commit you have until then, so commit that file and
+deploy with `composer install`. Once a release is tagged, use the tag in production.
 
 The repository is public, so Composer needs no credentials.
 
@@ -76,8 +77,8 @@ Composer symlinks the folder into `vendor/`, so edits show up straight away.
 
 ### C. From Packagist
 
-Once the package is listed on [packagist.org](https://packagist.org) (submit the GitHub URL
-there, once), the repository line is not needed:
+**Not available yet.** Once the package is listed on [packagist.org](https://packagist.org) (submit
+the GitHub URL there, once) and a release is tagged, the repository line is not needed:
 
 ```bash
 composer require dhanush167/laravel-rampart
@@ -301,6 +302,7 @@ If you used the Cloudflare sync, run `php artisan threat-detection:edge-sync --r
 | You see | Cause and fix |
 |---|---|
 | `Could not find package dhanush167/laravel-rampart` | Composer does not know where it is. Run the `composer config repositories...` line from [step 2](#a-from-github) first |
+| `Could not find a version of package dhanush167/laravel-rampart matching your minimum-stability` | No release is tagged yet. Require `dhanush167/laravel-rampart:dev-main` |
 | `requires php ^8.4` | Composer is running an older PHP. Check `php -v`, and run Composer with the 8.4 binary |
 | `Your requirements could not be resolved` mentioning `illuminate/support` | The application is on Laravel 11 or older. The package needs 12 or 13 |
 | No rows appear, and `laravel.log` has an error about the table | The migrations were not run ([step 3](#create-the-tables)) |
