@@ -1,0 +1,115 @@
+# Attack corpus: ssrf. One request per case, sent through FirewallMiddleware
+# in enforce mode with the shipped defaults (see tests/Corpus/README.md).
+cases:
+  -
+    id: 150001-421aa9
+    title: 'Localhost SSRF'
+    rule: 150001
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: localhost
+    expect:
+      rules:
+        - 150001
+  -
+    id: 150002-3a7666
+    title: 'SSRF Hex Encoded Localhost'
+    rule: 150002
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: 'http://0x7f000001/'
+    expect:
+      rules:
+        - 150002
+  -
+    id: 150003-dec007
+    title: 'SSRF Decimal Encoded Localhost'
+    rule: 150003
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: 2130706433
+    expect:
+      rules:
+        - 150003
+  -
+    id: 150004-ad105b
+    title: 'SSRF DNS Rebinding Service'
+    rule: 150004
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: 'http://127.0.0.1.nip.io/admin'
+    expect:
+      rules:
+        - 150004
+  -
+    id: 8460796-9ab616
+    title: 'GCP Metadata SSRF'
+    rule: 8460796
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: 'http://metadata.google.internal/computeMetadata/v1/'
+    expect:
+      rules:
+        - 8460796
+  -
+    id: 8618826-4485d7
+    title: 'AWS Metadata SSRF'
+    rule: 8618826
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: 169.254.169.254
+    expect:
+      rules:
+        - 8618826
+  -
+    id: 8724345-b4f6d9
+    title: 'Private IP Access'
+    rule: 8724345
+    request:
+      method: GET
+      path: /10.0.0.9
+    expect:
+      rules:
+        - 8724345
+  -
+    id: aws-metadata-url
+    title: 'A URL to the AWS metadata service'
+    request:
+      query:
+        q: 'http://169.254.169.254/latest/meta-data/'
+    expect:
+      rules:
+        - 150005
+      refused: true
+  -
+    id: gcp-metadata-url
+    title: 'A URL to the GCP metadata service'
+    request:
+      query:
+        q: 'http://metadata.google.internal/computeMetadata/v1/'
+    expect:
+      rules:
+        - 150005
+      refused: true
+  -
+    id: metadata-userinfo
+    title: 'The metadata service behind a user name'
+    request:
+      query:
+        q: 'http://example.com@169.254.169.254/latest/'
+    expect:
+      rules:
+        - 150005
+      refused: true

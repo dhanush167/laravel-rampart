@@ -1,0 +1,344 @@
+# Attack corpus: other-attacks. One request per case, sent through FirewallMiddleware
+# in enforce mode with the shipped defaults (see tests/Corpus/README.md).
+cases:
+  -
+    id: 170001-9e5ba1
+    title: 'LDAP Injection'
+    rule: 170001
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '*(|(uid=admin))'
+    expect:
+      rules:
+        - 170001
+  -
+    id: 170002-9e5ba1
+    title: 'LDAP OR Injection'
+    rule: 170002
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '*(|(uid=admin))'
+    expect:
+      rules:
+        - 170002
+  -
+    id: 170003-277c59
+    title: 'XPath Attribute Injection'
+    rule: 170003
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: "[@username='admin' or '1'='1']"
+    expect:
+      rules:
+        - 170003
+  -
+    id: 170004-2d649a
+    title: 'XPath Function Injection'
+    rule: 170004
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: "' or contains(name(), 'a"
+    expect:
+      rules:
+        - 170004
+  -
+    id: 170005-49c324
+    title: 'Prototype Pollution'
+    rule: 170005
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '{"__proto__":1}'
+    expect:
+      rules:
+        - 170005
+  -
+    id: 170006-fa70a0
+    title: 'Prototype Chain Access'
+    rule: 170006
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: 'constructor["prototype"]["isAdmin"]=true'
+    expect:
+      rules:
+        - 170006
+  -
+    id: 170007-1a1e2d
+    title: 'SSI Injection'
+    rule: 170007
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '<!--#exec cmd="cat /etc/passwd"-->'
+    expect:
+      rules:
+        - 170007
+  -
+    id: 200001-7c0132
+    title: 'Scanner Tool Detected'
+    rule: 200001
+    request:
+      method: GET
+      path: /nmap
+    expect:
+      rules:
+        - 200001
+  -
+    id: 220004-db0cc8
+    title: 'Spring Boot Actuator Probe'
+    rule: 220004
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: /actuator/env
+    expect:
+      rules:
+        - 220004
+  -
+    id: 220005-21c79d
+    title: 'Drupalgeddon Render Injection'
+    rule: 220005
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: 'element[#post_render][]=exec&cmd=id'
+    expect:
+      rules:
+        - 220005
+  -
+    id: 230001-93b17b
+    title: 'Open Redirect'
+    rule: 230001
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: 'redirect=https://evil.example.com'
+    expect:
+      rules:
+        - 230001
+  -
+    id: 240001-584349
+    title: 'HTTP Request Smuggling CL+TE'
+    rule: 240001
+    request:
+      method: POST
+      path: /corpus
+      form:
+        comment: "Transfer-Encoding: chunked\r\nContent-Length: 4"
+    expect:
+      rules:
+        - 240001
+  -
+    id: 240002-9170c9
+    title: 'GraphQL Introspection'
+    rule: 240002
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '{ __schema { x } }'
+    expect:
+      rules:
+        - 240002
+  -
+    id: 240003-26fffc
+    title: 'GraphQL Type Introspection'
+    rule: 240003
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '{ __type(name: "User") { fields { name } } }'
+    expect:
+      rules:
+        - 240003
+  -
+    id: 8008777-cde146
+    title: 'Debug Endpoint Probe'
+    rule: 8008777
+    request:
+      method: GET
+      path: /debug/vars
+    expect:
+      rules:
+        - 8008777
+  -
+    id: 8074692-9d03f6
+    title: 'XXE Entity Declaration'
+    rule: 8074692
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '<!ENTITY xxe SYSTEM "file:///etc/passwd">'
+    expect:
+      rules:
+        - 8074692
+  -
+    id: 8077050-11f6b3
+    title: 'Admin Path Access Attempt'
+    rule: 8077050
+    request:
+      method: GET
+      path: /admin
+    expect:
+      rules:
+        - 8077050
+  -
+    id: 8146969-ca8f4d
+    title: 'Internal Endpoint Probe'
+    rule: 8146969
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: /\/internal-admin/i
+    expect:
+      rules:
+        - 8146969
+  -
+    id: 8164486-7de006
+    title: 'User Deletion Attempt'
+    rule: 8164486
+    request:
+      method: GET
+      path: /users/42/delete
+    expect:
+      rules:
+        - 8164486
+  -
+    id: 8175185-369667
+    title: 'Admin ID Enumeration'
+    rule: 8175185
+    request:
+      method: GET
+      path: /admin/123
+    expect:
+      rules:
+        - 8175185
+  -
+    id: 8220380-2580d7
+    title: 'GraphQL Query Detected'
+    rule: 8220380
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '/graphql {users {email password}}'
+    expect:
+      rules:
+        - 8220380
+  -
+    id: 8313565-0f895c
+    title: 'Trace ID Exposure'
+    rule: 8313565
+    request:
+      method: GET
+      path: /trace_id
+    expect:
+      rules:
+        - 8313565
+  -
+    id: 8379204-453933
+    title: 'Test Endpoint Probe'
+    rule: 8379204
+    request:
+      method: GET
+      path: /test
+    expect:
+      rules:
+        - 8379204
+  -
+    id: 8439115-47ac72
+    title: 'Port Scanner'
+    rule: 8439115
+    request:
+      method: GET
+      path: /corpus
+      headers:
+        User-Agent: 'masscan/1.3 (https://github.com/robertdavidgraham/masscan)'
+    expect:
+      rules:
+        - 8439115
+  -
+    id: 8624446-8abf35
+    title: 'Console Access Attempt'
+    rule: 8624446
+    request:
+      method: GET
+      path: '/src/Console/Commands/*.php'
+    expect:
+      rules:
+        - 8624446
+  -
+    id: 8626905-24d1b7
+    title: 'JNDI Injection Attempt'
+    rule: 8626905
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '${jndi:ldap://x/a}'
+    expect:
+      rules:
+        - 8626905
+  -
+    id: 8641673-da3bcb
+    title: 'Security Scanner Detected'
+    rule: 8641673
+    request:
+      method: GET
+      path: /sqlmap
+    expect:
+      rules:
+        - 8641673
+  -
+    id: 8659587-16a5d0
+    title: 'API User Enumeration'
+    rule: 8659587
+    request:
+      method: GET
+      path: /api/v1/users/42
+    config:
+      api_route_filtering.enabled: false
+    note: 'Matches /api/ paths only, where api_route_filtering suppresses low-severity findings by default, so this rule is recorded only with that filtering off.'
+    expect:
+      rules:
+        - 8659587
+  -
+    id: 8679471-e22f96
+    title: 'XXE DOCTYPE Attack'
+    rule: 8679471
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '<!DOCTYPE r [<!ENTITY x SYSTEM "file:///etc/passwd">]>'
+    expect:
+      rules:
+        - 8679471
+  -
+    id: 8788919-b62fe4
+    title: 'Legacy System Access'
+    rule: 8788919
+    request:
+      method: GET
+      path: /legacy/login
+    expect:
+      rules:
+        - 8788919

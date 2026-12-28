@@ -1,0 +1,253 @@
+# Attack corpus: cross-site-scripting. One request per case, sent through FirewallMiddleware
+# in enforce mode with the shipped defaults (see tests/Corpus/README.md).
+cases:
+  -
+    id: 120001-f78747
+    title: 'XSS Script Tag'
+    rule: 120001
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '<script>x</script>'
+    expect:
+      rules:
+        - 120001
+  -
+    id: 120002-ce5be1
+    title: 'Inline JS Event Handler'
+    rule: 120002
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '<a onclick="javascript:alert(1)">x</a>'
+    expect:
+      rules:
+        - 120002
+  -
+    id: 120003-e5fec0
+    title: 'JavaScript URI'
+    rule: 120003
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: 'javascript:void(0)'
+    expect:
+      rules:
+        - 120003
+  -
+    id: 120004-f46ddf
+    title: 'XSS DOM Access'
+    rule: 120004
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: document.write
+    expect:
+      rules:
+        - 120004
+  -
+    id: 120005-8e76f9
+    title: 'XSS Dialog Function'
+    rule: 120005
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: alert(body.message
+    expect:
+      rules:
+        - 120005
+  -
+    id: 120006-f352d2
+    title: 'eval() Usage'
+    rule: 120006
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: 'eval() Usage'
+    expect:
+      rules:
+        - 120006
+  -
+    id: 120007-76e0ae
+    title: 'DOM HTML Injection'
+    rule: 120007
+    request:
+      method: GET
+      path: /innerHTML
+    expect:
+      rules:
+        - 120007
+  -
+    id: 120008-19882f
+    title: 'XSS SVG Event Handler'
+    rule: 120008
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '<svg onload=alert(1)>'
+    expect:
+      rules:
+        - 120008
+  -
+    id: 120009-afe475
+    title: 'XSS HTML Event Handler'
+    rule: 120009
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '<img src=x onerror=alert(1)>'
+    expect:
+      rules:
+        - 120009
+  -
+    id: 120010-f48cec
+    title: 'XSS CSS Expression'
+    rule: 120010
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '<div style="width: expression(alert(1))">'
+    expect:
+      rules:
+        - 120010
+  -
+    id: 160006-2aacbc
+    title: 'Windows Script Host'
+    rule: 160006
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: 'wscript C:\malware.vbs'
+    expect:
+      rules:
+        - 160006
+  -
+    id: 8159484-3a35fb
+    title: 'Embed Tag Injection'
+    rule: 8159484
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '<embed src="x.swf">'
+    expect:
+      rules:
+        - 8159484
+  -
+    id: 8315551-6830c1
+    title: 'Scripted Request'
+    rule: 8315551
+    request:
+      method: GET
+      path: /corpus
+      headers:
+        User-Agent: python-requests/2.31.0
+    expect:
+      rules:
+        - 8315551
+  -
+    id: 8446518-fa24fd
+    title: 'Node.js Debug Mode'
+    rule: 8446518
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: 'node --inspect=0.0.0.0:9229 app.js'
+    expect:
+      rules:
+        - 8446518
+  -
+    id: 8633084-ae432a
+    title: 'JS Redirect'
+    rule: 8633084
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: 'document.location="https://evil.test/"'
+    expect:
+      rules:
+        - 8633084
+  -
+    id: 8684884-e7f89d
+    title: 'Crypto Mining Script'
+    rule: 8684884
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: 'coinhive cryptonight monero'
+    expect:
+      rules:
+        - 8684884
+  -
+    id: 8689471-afe475
+    title: 'OnError Event Handler'
+    rule: 8689471
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '<img src=x onerror=alert(1)>'
+    expect:
+      rules:
+        - 8689471
+  -
+    id: 8693955-85d806
+    title: 'OnFocus Event Handler'
+    rule: 8693955
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '<input onfocus=alert(1) autofocus>'
+    expect:
+      rules:
+        - 8693955
+  -
+    id: 8696841-af3fb3
+    title: 'Obfuscated JS'
+    rule: 8696841
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: 'String.fromCharCode(97,108,101,114,116)'
+    expect:
+      rules:
+        - 8696841
+  -
+    id: 8892498-7f78e6
+    title: 'Object Tag Injection'
+    rule: 8892498
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '<object data="x.swf"></object>'
+    expect:
+      rules:
+        - 8892498
+  -
+    id: 8932428-fae1eb
+    title: 'Iframe Injection'
+    rule: 8932428
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '<iframe src="https://evil.test/"></iframe>'
+    expect:
+      rules:
+        - 8932428

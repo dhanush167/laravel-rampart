@@ -1,0 +1,76 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+/*
+ * Finer exclusions, and a record of who made them.
+ *
+ *   rule_id      exclude one rule, not every rule that shares a label
+ *   route_name   only on the route with this name
+ *   expires_at   stop applying at this time, without anyone deleting it
+ *
+ * and a table that logs every exclusion created or deleted. An exclusion is a
+ * decision that the firewall will not look at something, which is exactly what
+ * an attacker with a foothold would want to add.
+ *
+ * Existing exclusions are untouched and keep working: all three columns are
+ * optional. Safe to run twice.
+ */
+return new class extends Migration
+{
+    public function up(): void
+    {
+        if (Schema::hasTable('threat_exclusion_rules')) {
+            Schema::table('threat_exclusion_rules', function (Blueprint $table) {
+                if (!Schema::hasColumn('threat_exclusion_rules', 'rule_id')) {
+                    $table->unsignedInteger('rule_id')->nullable()->index();
+                }
+
+                if (!Schema::hasColumn('threat_exclusion_rules', 'route_name')) {
+                    $table->string('route_name')->nullable();
+                }
+
+                if (!Schema::hasColumn('threat_exclusion_rules', 'expires_at')) {
+                    $table->timestamp('expires_at')->nullable();
+                }
+            });
+        }
+
+        if (!Schema::hasTable('threat_exclusion_audit')) {
+            Schema::create('threat_exclusion_audit', function (Blueprint $table) {
+                $table->id();
+                $table->unsignedBigInteger('exclusion_id')->nullable()->index();
+                $table->string('action', 20);
+                $table->string('actor', 64)->nullable();
+                $table->string('pattern_label')->nullable();
+                $table->unsignedInteger('rule_id')->nullable();
+                $table->string('path_pattern')->nullable();
+                $table->string('route_name')->nullable();
+                $table->timestamp('expires_at')->nullable();
+                $table->text('reason')->nullable();
+                $table->timestamp('created_at')->nullable()->index();
+            });
+        }
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('threat_exclusion_audit');
+
+        if (Schema::hasTable('threat_exclusion_rules')) {
+            Schema::table('threat_exclusion_rules', function (Blueprint $table) {
+                foreach (['expires_at', 'route_name', 'rule_id'] as $column) {
+                    if (Schema::hasColumn('threat_exclusion_rules', $column)) {
+                        if ($column === 'rule_id') {
+                            $table->dropIndex(['rule_id']);
+                        }
+
+                        $table->dropColumn($column);
+                    }
+                }
+            });
+        }
+    }
+};

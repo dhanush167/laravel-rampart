@@ -1,0 +1,65 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+/*
+ * Indexes for the queries that run hardest during an attack.
+ *
+ * Every time-windowed read (the live count, the timeline, the purge, the
+ * correlation reports) filters on created_at, which had no index: the table
+ * grows fastest exactly when those queries matter most. The two composite
+ * indexes serve "this address, recently" and "this severity, recently".
+ *
+ * Safe to run on an existing install, and to run twice: an index that is
+ * already there is skipped. On a very large table, run it in a quiet period;
+ * building an index locks writes on some MySQL versions.
+ */
+return new class extends Migration
+{
+    /** @var array<int, array<int, string>> */
+    private array $indexes = [
+        ['created_at'],
+        ['ip_address', 'created_at'],
+        ['threat_level', 'created_at'],
+    ];
+
+    public function up(): void
+    {
+        $name = config('threat-detection.table_name', 'threat_logs');
+
+        if (!Schema::hasTable($name)) {
+            return;
+        }
+
+        foreach ($this->indexes as $columns) {
+            if (Schema::hasIndex($name, $columns)) {
+                continue;
+            }
+
+            Schema::table($name, function (Blueprint $table) use ($columns) {
+                $table->index($columns);
+            });
+        }
+    }
+
+    public function down(): void
+    {
+        $name = config('threat-detection.table_name', 'threat_logs');
+
+        if (!Schema::hasTable($name)) {
+            return;
+        }
+
+        foreach ($this->indexes as $columns) {
+            if (!Schema::hasIndex($name, $columns)) {
+                continue;
+            }
+
+            Schema::table($name, function (Blueprint $table) use ($columns) {
+                $table->dropIndex($columns);
+            });
+        }
+    }
+};

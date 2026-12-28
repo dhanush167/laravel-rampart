@@ -1,0 +1,101 @@
+# Findings that are not regex rules: uploads, probes, scanner User-Agents, bodies
+# too large to read whole, a Host header that is not ours, a disguised internal
+# address. Each has a permanent id in the 910000 range (src/Rules/Findings.php).
+cases:
+  - id: upload-php-extension
+    title: 'A PHP file uploaded as an avatar'
+    request:
+      method: POST
+      path: /corpus
+      files:
+        - { field: avatar, filename: shell.php, content: 'GIF89a', mime: image/gif }
+    expect: { rules: [910010] }
+
+  - id: upload-htaccess
+    title: 'An .htaccess upload, which turns a directory into executable code'
+    request:
+      method: POST
+      path: /corpus
+      files:
+        - { field: file, filename: .htaccess, content: 'AddType application/x-httpd-php .jpg', mime: text/plain }
+    expect: { rules: [910011] }
+
+  - id: upload-program
+    title: 'A Windows program uploaded as a document'
+    request:
+      method: POST
+      path: /corpus
+      files:
+        - { field: doc, filename: invoice.exe, content: 'MZ', mime: application/pdf }
+    expect: { rules: [910012] }
+
+  - id: upload-double-extension
+    title: 'A double extension that some servers execute'
+    request:
+      method: POST
+      path: /corpus
+      files:
+        - { field: avatar, filename: avatar.php.jpg, content: 'just an image', mime: image/jpeg }
+    expect: { rules: [910013] }
+
+  - id: upload-php-in-image
+    title: 'PHP code inside an innocently named image'
+    request:
+      method: POST
+      path: /corpus
+      files:
+        - { field: avatar, filename: avatar.jpg, content: "GIF89a<?php system($_GET['c']); ?>", mime: image/jpeg }
+    expect: { rules: [910014] }
+
+  - id: upload-svg-script
+    title: 'An SVG logo carrying a script'
+    request:
+      method: POST
+      path: /corpus
+      files:
+        - { field: logo, filename: logo.svg, content: '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(document.cookie)</script></svg>', mime: image/svg+xml }
+    expect: { rules: [910015] }
+
+  - id: probe-env
+    title: 'A request for /.env on a site that does not serve one'
+    request: { method: GET, path: /.env }
+    expect: { rules: [910030] }
+
+  - id: probe-wordpress
+    title: 'A WordPress installer probe on a Laravel site'
+    request: { method: GET, path: /wp-admin/setup-config.php }
+    expect: { rules: [910030] }
+
+  - id: user-agent-sqlmap
+    title: 'sqlmap announcing itself'
+    request:
+      method: GET
+      path: /corpus
+      query: { id: '1' }
+      headers: { User-Agent: 'sqlmap/1.7.2#stable (https://sqlmap.org)' }
+    expect: { rules: [910040] }
+
+  - id: oversized-json
+    title: 'A JSON body too large to read whole'
+    request:
+      method: POST
+      path: /corpus
+      json: { a: '{{pad:40000}}', b: '{{pad:40000}}' }
+    expect: { rules: [910001] }
+
+  - id: host-mismatch
+    title: 'A Host header naming a site that is not this one'
+    config: { scan.allowed_hosts: [shop.example.test] }
+    request:
+      method: GET
+      path: /corpus
+      headers: { Host: evil.example.net }
+    expect: { rules: [910003] }
+
+  - id: ssrf-decimal-address
+    title: 'The metadata address written as one decimal number'
+    request:
+      method: GET
+      path: /corpus
+      query: { url: 'http://2852039166/latest/meta-data/' }
+    expect: { rules: [910004] }

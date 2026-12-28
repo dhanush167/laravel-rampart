@@ -1,0 +1,108 @@
+{
+    "name": "dhanush167/laravel-rampart",
+    "description": "Intrusion detection for Laravel with opt-in enforcement. Logs SQL injection, XSS, scanners and probes for exposed AI infrastructure, flags prompt injection aimed at your LLM, and ranks attackers. Never blocks a request unless you switch enforcement on.",
+    "keywords": [
+        "laravel",
+        "security",
+        "threat-detection",
+        "intrusion-detection",
+        "xss",
+        "sql-injection",
+        "ddos",
+        "middleware",
+        "logging",
+        "ids",
+        "ai-security",
+        "llm-security",
+        "prompt-injection",
+        "mcp",
+        "bot-detection",
+        "waf",
+        "firewall"
+    ],
+    "homepage": "https://github.com/dhanush167/laravel-rampart",
+    "license": "MIT",
+    "type": "library",
+    "support": {
+        "issues": "https://github.com/dhanush167/laravel-rampart/issues",
+        "source": "https://github.com/dhanush167/laravel-rampart",
+        "security": "https://github.com/dhanush167/laravel-rampart/security/policy"
+    },
+    "authors": [
+        {
+            "name": "Dhanushka",
+            "homepage": "https://github.com/dhanush167",
+            "role": "Maintainer"
+        },
+        {
+            "name": "Jay Anta",
+            "homepage": "https://github.com/jay123anta",
+            "role": "Original author"
+        }
+    ],
+    "replace": {
+        "dhanush167/laravel-threat-detection": "self.version"
+    },
+    "require": {
+        "php": "^8.4",
+        "illuminate/support": "^12.0|^13.0",
+        "illuminate/http": "^12.0|^13.0",
+        "illuminate/routing": "^12.0|^13.0",
+        "illuminate/database": "^12.0|^13.0",
+        "illuminate/cache": "^12.0|^13.0",
+        "illuminate/console": "^12.0|^13.0",
+        "illuminate/events": "^12.0|^13.0",
+        "illuminate/bus": "^12.0|^13.0",
+        "illuminate/queue": "^12.0|^13.0"
+    },
+    "require-dev": {
+        "guzzlehttp/guzzle": "^7.5",
+        "larastan/larastan": "^3.0",
+        "laravel/pint": "^1.13",
+        "orchestra/testbench": "^10.0|^11.0",
+        "phpunit/phpunit": "^11.0|^12.0"
+    },
+    "suggest": {
+        "guzzlehttp/guzzle": "Required by threat-detection:enrich and Slack webhook alerts (^7.5). Detection itself needs no HTTP client.",
+        "laravel/sanctum": "Recommended for API route authentication (^4.0)"
+    },
+    "autoload": {
+        "psr-4": {
+            "Dhanush167\\ThreatDetection\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Dhanush167\\ThreatDetection\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Dhanush167\\ThreatDetection\\ThreatDetectionServiceProvider"
+            ],
+            "aliases": {
+                "ThreatDetection": "Dhanush167\\ThreatDetection\\Facades\\ThreatDetection"
+            }
+        }
+    },
+    "scripts": {
+        "test": "vendor/bin/phpunit",
+        "test:coverage": "vendor/bin/phpunit --coverage-text",
+        "analyse": "vendor/bin/phpstan analyse --memory-limit=1G",
+        "format": "vendor/bin/pint",
+        "lint": "vendor/bin/pint --test",
+        "check": [
+            "@lint",
+            "@analyse",
+            "@test"
+        ],
+        "loadtest": "php bench/loadtest/run.php",
+        "bench": "php vendor/bin/phpunit --no-configuration --bootstrap vendor/autoload.php tests/Benchmark"
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

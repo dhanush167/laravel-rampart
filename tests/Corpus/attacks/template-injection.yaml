@@ -1,0 +1,75 @@
+# Attack corpus: template-injection. One request per case, sent through FirewallMiddleware
+# in enforce mode with the shipped defaults (see tests/Corpus/README.md).
+cases:
+  -
+    id: 180001-379d34
+    title: 'SSTI Mathematical Probe'
+    rule: 180001
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '{{7*7}}'
+    expect:
+      rules:
+        - 180001
+  -
+    id: 180003-806844
+    title: 'SSTI Jinja2 Import'
+    rule: 180003
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '{% import "os" %}'
+    expect:
+      rules:
+        - 180003
+  -
+    id: 180004-9e2fb5
+    title: 'SSTI Velocity Template'
+    rule: 180004
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '#set($x = $class.inspect("java.lang.Runtime"))'
+    expect:
+      rules:
+        - 180004
+  -
+    id: 8498412-03cc32
+    title: 'Blade/Liquid Template Injection'
+    rule: 8498412
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '{{ 1 }}'
+    expect:
+      rules:
+        - 8498412
+  -
+    id: 8509596-67d3f3
+    title: 'JSP/ASP Template Injection'
+    rule: 8509596
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '<%= 7*7 %>'
+    expect:
+      rules:
+        - 8509596
+  -
+    id: 8874664-805d70
+    title: 'Expression Language Injection'
+    rule: 8874664
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '${price}'
+    expect:
+      rules:
+        - 8874664

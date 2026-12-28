@@ -1,0 +1,109 @@
+# Legitimate content that a signature engine cannot tell from an attack without
+# being told: tutorials, code samples, pasted errors. It may be recorded (each
+# tolerated rule is listed under `allow`, with the reason), but in enforce mode
+# with the shipped defaults it must never be refused. The fix for the recording is
+# tuning (content_paths, safe_fields, exclusions); see docs/tuning.md.
+cases:
+  - id: sql-tutorial
+    title: 'A blog post teaching SQL'
+    request:
+      method: POST
+      path: /posts
+      form:
+        title: 'Joins explained'
+        body: "To find each customer's last order, run: SELECT c.name, MAX(o.created_at) FROM customers c JOIN orders o ON o.customer_id = c.id GROUP BY c.name; Never build this string from user input; use bindings."
+    allow:
+      110002: 'A complete SELECT ... FROM statement in a post. Recorded; not refused, because a lone medium finding is below the block score.'
+
+  - id: html-snippet
+    title: 'A support answer quoting HTML, in a field the application declared safe'
+    # Untuned, a <script src> tag in user input is refused in enforce mode, as it
+    # should be: it is exactly what stored XSS looks like. content_paths is not
+    # enough (it quiets medium and low findings, and this one is high). A field that
+    # takes HTML on purpose is declared in safe_paths, or the one rule is excluded
+    # on that route: threat-detection:exclude --rule=120001 --route=answers.store
+    config: { safe_paths: [body] }
+    request:
+      method: POST
+      path: /answers
+      form: { body: 'Add <script src="/js/app.js" defer></script> just before </body>, then reload the page.' }
+
+  - id: stack-trace
+    title: 'A pasted PHP error'
+    request:
+      method: POST
+      path: /support
+      form: { message: "I get this: ErrorException: Undefined array key \"user\" in /var/www/html/app/Http/Controllers/ProfileController.php:42 Stack trace: #0 /var/www/html/vendor/laravel/framework/src/Illuminate/Foundation/Bootstrap/HandleExceptions.php(255)" }
+
+  - id: shell-docs
+    title: 'Documentation showing a shell command'
+    request:
+      method: POST
+      path: /docs
+      form: { body: 'Install it with: curl -sS https://getcomposer.org/installer | php && php composer.phar install' }
+    allow:
+      160002: 'curl piped into php is what a downloader attack looks like. Recorded; not refused, because a lone medium finding is below the block score.'
+
+  - id: relative-link
+    title: 'Markdown with a relative link'
+    request:
+      method: POST
+      path: /wiki
+      form: { body: 'See [the setup guide](../guides/setup.md) and [FAQ](../../faq.md#login).' }
+    allow:
+      140001: 'Relative links climb directories exactly as a traversal does. Recorded; not refused (medium, below the block score).'
+
+  - id: password-hint
+    title: 'A user describing a password policy'
+    request:
+      method: POST
+      path: /feedback
+      form: { body: 'Your password rules are odd: password=12 characters minimum is fine, but why ban the & and ; symbols?' }
+    allow:
+      8811655: 'A credential in the text is recorded (someone may be leaking one) but never refused on its own: it is not an attack.'
+      160002: 'The & and ; characters next to words read as command chaining. Recorded; not refused (medium, below the block score).'
+
+  - id: php-method
+    title: 'A PHP method in a question'
+    request:
+      method: POST
+      path: /questions
+      form: { body: 'Why is this route empty? public function index() { return view("x"); }' }
+    allow:
+      160002: 'A semicolon before a brace reads as command chaining. Recorded; not refused (medium, below the block score).'
+
+  - id: javascript-functions
+    title: 'JavaScript functions in a snippet'
+    request:
+      method: POST
+      path: /questions
+      json: { body: 'const add = function () { return 1 }; function load() { return add() }' }
+    allow:
+      160002: 'Semicolons between statements read as command chaining. Recorded; not refused (medium, below the block score).'
+
+  - id: markdown-command-table
+    title: 'A Markdown table of commands and columns'
+    request:
+      method: POST
+      path: /docs
+      form: { body: '| Command | Prints | \n| whoami | your user name | \n| id | your ids | The `id` column is the key.' }
+    allow:
+      160002: 'The pipes of a table read as command chaining. Recorded; not refused (medium, below the block score).'
+
+  - id: metadata-address-in-prose
+    title: 'The metadata address mentioned without a URL'
+    request:
+      method: POST
+      path: /support
+      form: { body: 'Our firewall drops traffic to 169.254.169.254 from the web servers.' }
+    allow:
+      8618826: 'The bare address is recorded, and not refused: naming it fetches nothing.'
+
+  - id: stream-wrapper-in-prose
+    title: 'php://filter mentioned and not used'
+    request:
+      method: POST
+      path: /support
+      form: { body: 'Is php://filter disabled on your servers?' }
+    allow:
+      140002: 'The wrapper is named and reads nothing. Recorded; not refused (medium, below the block score).'

@@ -1,0 +1,218 @@
+# Ordinary traffic a Laravel application receives every day. None of it may be
+# refused in enforce mode, and none of it may be flagged at all unless the case
+# lists the rule under `allow` and says why (see tests/Corpus/README.md).
+cases:
+  - id: home-page
+    title: 'A browser loading the home page'
+    request:
+      method: GET
+      path: /
+      headers:
+        User-Agent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
+        Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
+        Accept-Language: 'en-GB,en;q=0.9,si;q=0.8'
+      cookies: { _ga: 'GA1.2.1234567890.1700000000', theme: dark, cookie_consent: accepted }
+
+  - id: product-listing
+    title: 'A product listing with filters and sorting'
+    request:
+      method: GET
+      path: /products
+      query: { category: 'shoes', size: '42', sort: 'price', order: 'asc', page: '3', per_page: '24' }
+
+  - id: search-apostrophe
+    title: 'A search for a surname with an apostrophe'
+    request: { method: GET, path: /search, query: { q: "O'Brien & Sons" } }
+
+  - id: search-sql-words
+    title: 'A search that uses words SQL also uses'
+    request: { method: GET, path: /search, query: { q: 'how to select and update the best laptop for drop shipping' } }
+
+  - id: search-or-and
+    title: 'A search with "or" and "and"'
+    request: { method: GET, path: /search, query: { q: 'tea or coffee and cake' } }
+
+  - id: search-question
+    title: 'A search that names two files'
+    request: { method: GET, path: /search, query: { q: 'composer.json vs package.json' } }
+
+  - id: login
+    title: 'A login'
+    request:
+      method: POST
+      path: /login
+      form: { email: 'ann.perera@example.lk', password: "Tr0ub4dor&3'x", remember: 'on' }
+
+  - id: register
+    title: 'A registration with an international name'
+    request:
+      method: POST
+      path: /register
+      form: { name: 'Nuwan Jayasuriya-Fernando', email: 'nuwan@example.lk', password: 'correct horse battery staple', password_confirmation: 'correct horse battery staple' }
+
+  - id: password-reset
+    title: 'A password reset with a token'
+    request:
+      method: POST
+      path: /reset-password
+      form: { token: 'f3c1b0a9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b7a6f5e4d3c2b1', email: 'ann@example.test', password: 'n3w-Passw0rd!', password_confirmation: 'n3w-Passw0rd!' }
+
+  - id: checkout-address
+    title: 'A checkout form with an address'
+    request:
+      method: POST
+      path: /checkout
+      form:
+        name: "Mary-Jane D'Souza"
+        line1: '12/4, Galle Road'
+        line2: 'Apartment #5'
+        city: 'Colombo 03'
+        postcode: '00300'
+        phone: '+94 77 123 4567'
+        notes: 'Please leave it with the security guard (gate 2) if nobody is home; thanks!'
+
+  - id: profile-bio
+    title: 'A profile bio with punctuation and emoji'
+    request:
+      method: POST
+      path: /profile
+      form: { bio: "Developer & designer. I build things for the web; mostly Laravel + Vue. Coffee > tea. 🚀 Say hi: @ann_dev" }
+
+  - id: comment-unicode
+    title: 'A comment in Sinhala and Tamil'
+    request:
+      method: POST
+      path: /comments
+      form: { body: 'ස්තූතියි! இந்த கட்டுரை மிகவும் பயனுள்ளதாக இருந்தது. Great article.' }
+
+  - id: json-api-order
+    title: 'A JSON order from a mobile app'
+    request:
+      method: POST
+      path: /api/orders
+      headers: { Authorization: 'Bearer 3|xY9kLmNoPqRsTuVwXyZ0123456789abcdefGHIJ' }
+      json:
+        items:
+          - { sku: 'SHOE-42-BLK', qty: 1, price: 59.99 }
+          - { sku: 'SOCK-M-WHT', qty: 3, price: 4.5 }
+        coupon: 'SUMMER-25'
+        delivery: { method: 'express', slot: '2026-12-24T10:00:00+05:30' }
+
+  - id: json-api-patch
+    title: 'A JSON partial update'
+    request:
+      method: PATCH
+      path: /api/users/42
+      json: { display_name: 'Ann P.', locale: 'en_LK', notifications: { email: true, sms: false } }
+
+  - id: oauth-callback
+    title: 'An OAuth callback'
+    request:
+      method: GET
+      path: /auth/google/callback
+      query: { state: 'aB3dEf6hIj9kLmN0pQr', code: '4/0AeaYSHB-xyz_ABC123def456', scope: 'email profile openid https://www.googleapis.com/auth/userinfo.email', authuser: '0', prompt: 'consent' }
+
+  - id: payment-webhook
+    title: 'A payment provider webhook'
+    request:
+      method: POST
+      path: /webhooks/payments
+      headers: { Stripe-Signature: 't=1766040000,v1=5257a869e7ecebeda32affa62cdca3fa51cad7e77a0e56ff536d0ce8e108d8bd' }
+      json:
+        id: 'evt_1Q2w3E4r5T6y7U8i'
+        type: 'payment_intent.succeeded'
+        data: { object: { id: 'pi_3Q2w3E4r', amount: 5999, currency: 'lkr', metadata: { order_id: '10042' } } }
+
+  - id: upload-photo
+    title: 'A profile photo upload'
+    request:
+      method: POST
+      path: /profile/photo
+      files:
+        - { field: photo, filename: 'me at the beach.jpg', content: "\xFF\xD8\xFF\xE0 JFIF", mime: image/jpeg }
+
+  - id: upload-pdf
+    title: 'A PDF invoice upload'
+    request:
+      method: POST
+      path: /invoices
+      files:
+        - { field: invoice, filename: 'Invoice-2026-12.pdf', content: '%PDF-1.7 just a document', mime: application/pdf }
+
+  - id: redirect-after-login
+    title: 'A relative redirect after login'
+    request: { method: GET, path: /login, query: { redirect: '/account/orders?page=2' } }
+
+  - id: calendar-range
+    title: 'A date range with comparison words'
+    request: { method: GET, path: /reports, query: { from: '2026-01-01', to: '2026-12-31', group: 'month', metric: 'revenue>0' } }
+
+  - id: math-expression
+    title: 'A calculator input'
+    request: { method: GET, path: /calc, query: { expr: '(2 + 3) * 4 - 1 = 19' } }
+
+  - id: rich-text-basic
+    title: 'A rich-text editor post with simple formatting'
+    request:
+      method: POST
+      path: /posts
+      form: { title: 'Release notes', body: '<p>We shipped <strong>three</strong> fixes this week.</p><ul><li>Faster search</li><li>Dark mode</li></ul>' }
+
+  - id: livewire-update
+    title: 'A Livewire component update'
+    request:
+      method: POST
+      path: /livewire/update
+      headers: { X-Livewire: 'true' }
+      json:
+        _token: 'zY1x2W3v4U5t6S7r8Q9p0O1n2M3l4K5j6I7h8G9f'
+        components:
+          - { snapshot: '{"data":{"count":1},"memo":{"id":"abc123","name":"counter"},"checksum":"3f2a"}', updates: { count: 2 }, calls: [] }
+
+  - id: inertia-visit
+    title: 'An Inertia page visit'
+    request:
+      method: GET
+      path: /dashboard
+      headers: { X-Inertia: 'true', X-Inertia-Version: '6b16b94d7c51cbe5b1fa42aac98241d5', X-Requested-With: XMLHttpRequest }
+
+  - id: health-check
+    title: 'A load balancer health check'
+    request:
+      method: GET
+      path: /up
+      headers: { User-Agent: 'ELB-HealthChecker/2.0' }
+
+  - id: google-bot
+    title: 'Googlebot fetching a product page'
+    request:
+      method: GET
+      path: /products/blue-running-shoes
+      headers: { User-Agent: 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)' }
+
+  - id: email-tracking-link
+    title: 'A marketing link with tracking parameters'
+    request: { method: GET, path: /offers, query: { utm_source: 'newsletter', utm_medium: 'email', utm_campaign: 'xmas-2026', utm_content: 'hero-button', fbclid: 'IwAR2xYzAbCdEf' } }
+
+  - id: support-ticket-plain
+    title: 'A support ticket describing a problem'
+    request:
+      method: POST
+      path: /support
+      form: { subject: "Can't log in after the update", message: "Hi, since yesterday I can't log in. I tried resetting my password twice and cleared my browser's cache. My order number is #10042. Could you please check? Thanks - Ann" }
+
+  - id: api-access-token-in-query
+    title: 'An API client that sends its token in the query string'
+    request:
+      method: GET
+      path: /api/feed
+      query: { access_token: 'EAAGm0PX4ZCpsBAKZB2xZCjZBg7QZDZD9a8b7c6d5e4f3', fields: 'id,name' }
+    allow:
+      8745729: 'A token in a URL is worth recording (it ends up in logs and Referers) but is how some APIs work; never refused on its own.'
+
+  - id: settings-password-change
+    title: 'Changing a password from the account settings'
+    request:
+      method: POST
+      path: /settings/password
+      form: { current_password: 'Old-Passw0rd!', password: 'N3w-Passw0rd!x', password_confirmation: 'N3w-Passw0rd!x' }

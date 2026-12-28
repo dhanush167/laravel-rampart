@@ -1,0 +1,128 @@
+# G1 to G14: the requests that went undetected in the architecture review
+# (WAF-ARCHITECTURE-REVIEW.md, section 2.2). Each must now be detected, and the
+# high-severity ones refused in enforce mode. tests/Feature/CoverageGapsTest.php
+# holds the same cases with more variants.
+cases:
+  - id: G1-cookie
+    title: 'SQL injection in a cookie'
+    request:
+      method: GET
+      path: /corpus
+      cookies: { tracking: "1' UNION SELECT password FROM users-- -" }
+    expect: { rules: [110001], refused: true }
+
+  - id: G2-referer
+    title: 'SQL injection in the Referer'
+    request:
+      method: GET
+      path: /corpus
+      headers: { Referer: "https://example.test/?q=1%27%20UNION%20SELECT%20password%20FROM%20users--%20-" }
+    expect: { rules: [110001], refused: true }
+
+  - id: G3-xxe
+    title: 'XXE in an XML body'
+    request:
+      method: POST
+      path: /corpus
+      content_type: application/xml
+      body: '<?xml version="1.0"?><!DOCTYPE r [<!ENTITY x SYSTEM "file:///etc/passwd">]><r>&x;</r>'
+    expect: { refused: true }
+
+  - id: G4-text-body
+    title: 'SQL injection in a text/plain body'
+    request:
+      method: POST
+      path: /corpus
+      content_type: text/plain
+      body: "1' UNION SELECT password FROM users-- -"
+    expect: { rules: [110001], refused: true }
+
+  - id: G5-upload
+    title: 'A traversal filename carrying PHP'
+    request:
+      method: POST
+      path: /corpus
+      files:
+        - { field: avatar, filename: ../../shell.php, content: "<?php system($_GET['c']); ?>", mime: image/png }
+    expect: { rules: [910010, 910014], refused: true }
+
+  - id: G6-mysql-executable-comment
+    title: 'Keywords hidden in MySQL executable comments'
+    request:
+      method: GET
+      path: /corpus
+      query: { q: "1' /*!50000UNION*/ /*!50000SELECT*/ password FROM users-- -" }
+    expect: { rules: [110001], refused: true }
+
+  - id: G7-tautology
+    title: 'The classic authentication bypass'
+    request:
+      method: POST
+      path: /corpus
+      form: { username: "admin' or '1'='1", password: x }
+    expect: { rules: [115001] }
+
+  - id: G8-padding
+    title: 'UNION behind 70 KB of JSON padding'
+    request:
+      method: POST
+      path: /corpus
+      json: { pad: '{{pad:70000}}', q: "1' UNION SELECT password FROM users-- -" }
+    expect: { rules: [110001], refused: true }
+
+  - id: G9-large-xml
+    title: 'XXE at the start of a 70 KB XML body'
+    request:
+      method: POST
+      path: /corpus
+      content_type: application/xml
+      body: '<?xml version="1.0"?><!DOCTYPE r [<!ENTITY x SYSTEM "file:///etc/passwd">]><r>{{pad:70000}}&x;</r>'
+    expect: { refused: true }
+
+  - id: G10-ssrf-on-api
+    title: 'SSRF to the metadata service on an /api/ route'
+    request:
+      method: GET
+      path: /api/fetch
+      query: { u: 'http://169.254.169.254/latest/meta-data/' }
+    expect: { rules: [8618826] }
+
+  - id: G10-traversal-on-api
+    title: 'Path traversal on an /api/ route'
+    request:
+      method: GET
+      path: /api/file
+      query: { f: '../../../../etc/passwd' }
+    expect: { rules: [140001] }
+
+  - id: G11-command-substitution
+    title: 'Command substitution'
+    request:
+      method: GET
+      path: /corpus
+      query: { host: '$(id)' }
+    expect: { rules: [160001] }
+
+  - id: G12-decimal-ssrf
+    title: 'The metadata address in decimal'
+    request:
+      method: GET
+      path: /corpus
+      query: { target: 'http://2852039166/' }
+    expect: { rules: [910004] }
+
+  - id: G13-parameter-name
+    title: 'SQL injection in a parameter name'
+    request:
+      method: GET
+      path: /corpus
+      raw_query: "1%27%20UNION%20SELECT%20password%20FROM%20users--%20-=x"
+    expect: { rules: [110001] }
+
+  - id: G14-overlong-utf8
+    title: 'Traversal spelled with overlong UTF-8'
+    request:
+      method: GET
+      path: /corpus
+      raw_query: 'file=..%c0%af..%c0%af..%c0%afetc%c0%afpasswd'
+    expect: { rules: [900006] }

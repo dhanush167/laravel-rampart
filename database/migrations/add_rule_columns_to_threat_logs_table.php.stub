@@ -1,0 +1,63 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+/*
+ * What the rule engine records with each detection:
+ *
+ *   rule_ids       the ids of the rules (and findings) behind the row, comma separated
+ *   anomaly_score  the request's anomaly score: what everything found was worth
+ *   request_id     one id for every row written by the same request
+ *
+ * The package works without these. Until the migration is run it leaves them
+ * out of what it writes, and `threat-detection:doctor` says so. Safe to run
+ * twice: a column that is already there is skipped.
+ */
+return new class extends Migration
+{
+    public function up(): void
+    {
+        $name = config('threat-detection.table_name', 'threat_logs');
+
+        if (!Schema::hasTable($name)) {
+            return;
+        }
+
+        Schema::table($name, function (Blueprint $table) use ($name) {
+            if (!Schema::hasColumn($name, 'rule_ids')) {
+                $table->string('rule_ids', 255)->nullable();
+            }
+
+            if (!Schema::hasColumn($name, 'anomaly_score')) {
+                $table->unsignedSmallInteger('anomaly_score')->default(0);
+            }
+
+            if (!Schema::hasColumn($name, 'request_id')) {
+                $table->string('request_id', 36)->nullable()->index();
+            }
+        });
+    }
+
+    public function down(): void
+    {
+        $name = config('threat-detection.table_name', 'threat_logs');
+
+        if (!Schema::hasTable($name)) {
+            return;
+        }
+
+        Schema::table($name, function (Blueprint $table) use ($name) {
+            foreach (['request_id', 'anomaly_score', 'rule_ids'] as $column) {
+                if (Schema::hasColumn($name, $column)) {
+                    if ($column === 'request_id') {
+                        $table->dropIndex(['request_id']);
+                    }
+
+                    $table->dropColumn($column);
+                }
+            }
+        });
+    }
+};

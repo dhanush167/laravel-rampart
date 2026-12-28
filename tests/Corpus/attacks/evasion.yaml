@@ -1,0 +1,111 @@
+# Attack corpus: evasion. One request per case, sent through FirewallMiddleware
+# in enforce mode with the shipped defaults (see tests/Corpus/README.md).
+cases:
+  -
+    id: 900001-74e5d6
+    title: 'SQL Comment Evasion'
+    rule: 900001
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: 'UNION/**/SELECT'
+    expect:
+      rules:
+        - 900001
+  -
+    id: 900002-83fae6
+    title: 'Double URL Encoding'
+    rule: 900002
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '%2527'
+    expect:
+      rules:
+        - 900002
+  -
+    id: 900003-e52b92
+    title: 'HTML Entity Encoding Evasion'
+    rule: 900003
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '&#x41;'
+    expect:
+      rules:
+        - 900003
+  -
+    id: 900004-010c15
+    title: 'Unicode Escape Evasion'
+    rule: 900004
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: \u009B
+    expect:
+      rules:
+        - 900004
+  -
+    id: 900005-ada266
+    title: 'IIS Unicode Encoding Evasion'
+    rule: 900005
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '%u003cscript%u003e'
+    expect:
+      rules:
+        - 900005
+  -
+    id: 900006-c19942
+    title: 'Overlong UTF-8 Encoding'
+    rule: 900006
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: ..%c0%af..
+    expect:
+      rules:
+        - 900006
+  -
+    id: 900007-33367b
+    title: 'CRLF Injection'
+    rule: 900007
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: 'value%0d%0aSet-Cookie:%20admin=1'
+    expect:
+      rules:
+        - 900007
+  -
+    id: 900008-1aa12f
+    title: 'LF Injection'
+    rule: 900008
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: 'header%0aX-Injected: yes'
+    expect:
+      rules:
+        - 900008
+  -
+    id: 900009-0dbbde
+    title: 'Null Byte Injection'
+    rule: 900009
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '%00'
+    expect:
+      rules:
+        - 900009

@@ -1,0 +1,179 @@
+# Attack corpus: files-and-paths. One request per case, sent through FirewallMiddleware
+# in enforce mode with the shipped defaults (see tests/Corpus/README.md).
+cases:
+  -
+    id: 140001-36736c
+    title: 'Directory Traversal'
+    rule: 140001
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: ../
+    expect:
+      rules:
+        - 140001
+  -
+    id: 140002-076255
+    title: 'LFI Protocol Usage'
+    rule: 140002
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: 'php://filter/resource=index.php'
+    expect:
+      rules:
+        - 140002
+  -
+    id: 140003-bd878d
+    title: 'Sensitive File Access'
+    rule: 140003
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '/etc&#47;passwd'
+    expect:
+      rules:
+        - 140003
+  -
+    id: 180002-f06c72
+    title: 'SSTI Config Access'
+    rule: 180002
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '{{config.items()}}'
+    expect:
+      rules:
+        - 180002
+  -
+    id: 8095520-eeb698
+    title: 'Sensitive Config File Access'
+    rule: 8095520
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: ../app/config.php
+    expect:
+      rules:
+        - 8095520
+  -
+    id: 8216237-2b4e77
+    title: 'Server Config Access'
+    rule: 8216237
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: ../../.htaccess
+    expect:
+      rules:
+        - 8216237
+  -
+    id: 8326918-d19da0
+    title: 'Composer File Access'
+    rule: 8326918
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: ../../composer.json
+    expect:
+      rules:
+        - 8326918
+  -
+    id: 8619595-6b4f55
+    title: 'Backup Directory Probe'
+    rule: 8619595
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: ../backup/db.sql
+    expect:
+      rules:
+        - 8619595
+  -
+    id: 8647280-5d2227
+    title: 'AWS Credentials Access'
+    rule: 8647280
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: ../../.aws/credentials
+    expect:
+      rules:
+        - 8647280
+  -
+    id: 8674972-3eb3db
+    title: 'Environment File Access'
+    rule: 8674972
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: ../../.env.production
+    expect:
+      rules:
+        - 8674972
+  -
+    id: 8680112-3b0c8e
+    title: 'SSH Directory Access Attempt'
+    rule: 8680112
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: ../.ssh/id_rsa
+    expect:
+      rules:
+        - 8680112
+  -
+    id: 8756057-3a300a
+    title: 'Package File Access'
+    rule: 8756057
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: ../../package.json
+    expect:
+      rules:
+        - 8756057
+  -
+    id: 8759386-1842f2
+    title: 'Git Directory Access Attempt'
+    rule: 8759386
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: ../../.git/HEAD
+    expect:
+      rules:
+        - 8759386
+  -
+    id: php-filter-source
+    title: 'Reading source through php://filter'
+    request:
+      query:
+        q: 'php://filter/convert.base64-encode/resource=index.php'
+    expect:
+      rules:
+        - 140004
+      refused: true
+  -
+    id: expect-wrapper
+    title: 'A command through expect://'
+    request:
+      query:
+        q: 'expect://id'
+    expect:
+      rules:
+        - 140004
+      refused: true

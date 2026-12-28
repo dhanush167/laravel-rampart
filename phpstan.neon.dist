@@ -1,0 +1,22 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 8
+
+    paths:
+        - src
+        - config
+        - database
+        - routes
+
+    excludePaths:
+        - database/migrations/*.stub
+
+    ignoreErrors:
+        # The package's own config file is where env() belongs: a published copy
+        # lands in the application's config directory, which is the place the
+        # rule exists to confine it to. It stays enforced for everything in src/.
+        -
+            identifier: larastan.noEnvCallsOutsideOfConfig
+            path: config/*

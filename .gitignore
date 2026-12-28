@@ -1,0 +1,21 @@
+/vendor
+/node_modules
+composer.lock
+.phpunit.result.cache
+.phpunit.cache
+.env
+.env.*
+.idea
+.vscode
+.DS_Store
+*.log
+coverage
+
+# AI coding-assistant workspace files: never part of the package
+.claude/
+.claude-*
+CLAUDE.md
+.cursor/
+.cursorrules
+.aider*
+.github/copilot-instructions.md

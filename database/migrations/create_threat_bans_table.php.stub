@@ -1,0 +1,47 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+/*
+ * Bans: addresses the firewall refuses to serve, for a while.
+ *
+ * `address` is an IPv4 address, an IPv6 /64 (the unit a subscriber owns, written
+ * 2001:db8:1:2::/64) or a CIDR range a person banned by hand. A row whose
+ * `expires_at` is in the past is a record of an earlier ban, not a ban: they are
+ * kept, because the next ban of the same address is longer for it.
+ *
+ * Only needed to enforce. Without it the firewall still blocks by score and by
+ * `blocklisted_ips`; it just cannot remember an address between requests.
+ * Safe to run twice.
+ */
+return new class extends Migration
+{
+    public function up(): void
+    {
+        if (Schema::hasTable('threat_bans')) {
+            return;
+        }
+
+        Schema::create('threat_bans', function (Blueprint $table) {
+            $table->id();
+            $table->string('address', 64);
+            $table->string('source', 16)->default('auto');
+            $table->string('reason', 255)->nullable();
+            $table->string('rule_ids', 255)->nullable();
+            $table->string('request_id', 36)->nullable();
+            $table->string('created_by', 64)->nullable();
+            $table->timestamp('expires_at')->nullable();
+            $table->timestamps();
+
+            $table->index(['address', 'expires_at']);
+            $table->index('expires_at');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('threat_bans');
+    }
+};

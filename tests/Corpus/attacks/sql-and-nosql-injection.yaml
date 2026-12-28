@@ -1,0 +1,334 @@
+# Attack corpus: sql-and-nosql-injection. One request per case, sent through FirewallMiddleware
+# in enforce mode with the shipped defaults (see tests/Corpus/README.md).
+cases:
+  -
+    id: 110001-71ec14
+    title: 'SQL Injection UNION'
+    rule: 110001
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: 'UNION SELECT'
+    expect:
+      rules:
+        - 110001
+  -
+    id: 110002-a4fc5c
+    title: 'SQL SELECT Query'
+    rule: 110002
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: 'SELECT * FROM users'
+    expect:
+      rules:
+        - 110002
+  -
+    id: 110003-a4acb1
+    title: 'SQL Boolean Check'
+    rule: 110003
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '/evasion-test?q=CHAR(39)+AND+1=1'
+    expect:
+      rules:
+        - 110003
+  -
+    id: 110004-1a429d
+    title: 'SQL exec()'
+    rule: 110004
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: 'SQL exec()'
+    expect:
+      rules:
+        - 110004
+  -
+    id: 110005-54b188
+    title: 'SQL Metadata Probe'
+    rule: 110005
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: 'select column_name from information_schema.columns'
+    expect:
+      rules:
+        - 110005
+  -
+    id: 110006-ac5dd3
+    title: 'SQL Injection CHAR Encoding'
+    rule: 110006
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: CHAR(39)
+    expect:
+      rules:
+        - 110006
+  -
+    id: 110007-f58707
+    title: 'SQL DDL Injection'
+    rule: 110007
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: 'CREATE TABLE '
+    expect:
+      rules:
+        - 110007
+  -
+    id: 110008-e2f051
+    title: 'SQL DML Injection'
+    rule: 110008
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: "INSERT INTO users VALUES(1,'admin','pass')"
+    expect:
+      rules:
+        - 110008
+  -
+    id: 110009-e5eb98
+    title: 'SQL File Write'
+    rule: 110009
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '/phase1-test?q=SELECT+*+INTO+OUTFILE+"/tmp/data.csv"+FROM+users'
+    expect:
+      rules:
+        - 110009
+  -
+    id: 110010-780624
+    title: 'SQL File Read'
+    rule: 110010
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '/phase1-test?q=SELECT+LOAD_FILE("/etc/passwd")'
+    expect:
+      rules:
+        - 110010
+  -
+    id: 110011-2a2631
+    title: 'SQL ORDER BY Enumeration'
+    rule: 110011
+    request:
+      method: GET
+      path: /phase2-test
+      raw_query: q=ORDER+BY+15
+    expect:
+      rules:
+        - 110011
+  -
+    id: 110012-a73e8d
+    title: 'SQL HAVING Injection'
+    rule: 110012
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '1 GROUP BY id HAVING 1=1'
+    expect:
+      rules:
+        - 110012
+  -
+    id: 110013-3a7666
+    title: 'SQL Hex Encoded String'
+    rule: 110013
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: 'http://0x7f000001/'
+    expect:
+      rules:
+        - 110013
+  -
+    id: 110014-984d5d
+    title: 'SQL UNHEX Function'
+    rule: 110014
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: "SELECT UNHEX('61646d696e')"
+    expect:
+      rules:
+        - 110014
+  -
+    id: 115001-50231a
+    title: 'SQLi Tautology'
+    rule: 115001
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '1 or 2=2'
+    expect:
+      rules:
+        - 115001
+  -
+    id: 115002-80d8b2
+    title: 'SQLi Comment Terminator'
+    rule: 115002
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: "admin'--"
+    expect:
+      rules:
+        - 115002
+  -
+    id: 115003-b5bafc
+    title: 'SQLi Error-based'
+    rule: 115003
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '1 AND extractvalue(1,concat(0x7e,version()))'
+    expect:
+      rules:
+        - 115003
+  -
+    id: 8088115-b5bafc
+    title: 'SQL Concat Function'
+    rule: 8088115
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '1 AND extractvalue(1,concat(0x7e,version()))'
+    expect:
+      rules:
+        - 8088115
+  -
+    id: 8106754-f1cc41
+    title: 'NoSQL Regex Injection'
+    rule: 8106754
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '{$regex: ".*"}'
+    expect:
+      rules:
+        - 8106754
+  -
+    id: 8464074-37d864
+    title: 'NoSQL $where Injection'
+    rule: 8464074
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '{$where: "sleep(1000)"}'
+    expect:
+      rules:
+        - 8464074
+  -
+    id: 8498712-3d5904
+    title: 'SQL Benchmark Attack'
+    rule: 8498712
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '1 AND benchmark(5000000,md5(1))'
+    expect:
+      rules:
+        - 8498712
+  -
+    id: 8509357-841277
+    title: 'NoSQL $gt Injection'
+    rule: 8509357
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '{$gt: ""}'
+    expect:
+      rules:
+        - 8509357
+  -
+    id: 8622232-49b2f2
+    title: 'SQL Time-based Blind'
+    rule: 8622232
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: "1; WAITFOR DELAY '0:0:5'--"
+    expect:
+      rules:
+        - 8622232
+  -
+    id: 8644259-a4fc5c
+    title: 'SQLi Variant'
+    rule: 8644259
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: 'SELECT * FROM users'
+    expect:
+      rules:
+        - 8644259
+  -
+    id: 8846647-211b3b
+    title: 'NoSQL $ne Injection'
+    rule: 8846647
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '[$ne: 1]'
+    expect:
+      rules:
+        - 8846647
+  -
+    id: 8996975-b4378a
+    title: 'SQL Sleep Attack'
+    rule: 8996975
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: '1 AND sleep(5)'
+    expect:
+      rules:
+        - 8996975
+  -
+    id: pg-sleep
+    title: 'PostgreSQL time delay'
+    request:
+      query:
+        q: '1; SELECT pg_sleep(5)'
+    expect:
+      rules:
+        - 110015
+      refused: true
+  -
+    id: oracle-delay
+    title: 'Oracle time delay'
+    request:
+      query:
+        q: '1 AND 1=dbms_pipe.receive_message(''a'',5)'
+    expect:
+      rules:
+        - 110015
+      refused: true

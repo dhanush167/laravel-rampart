@@ -1,0 +1,73 @@
+# Attack corpus: regional-india. One request per case, sent through FirewallMiddleware
+# in enforce mode with the shipped defaults (see tests/Corpus/README.md).
+cases:
+  -
+    id: 8011030-29ee43
+    title: 'Mobile Number Detected'
+    rule: 8011030
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: 'mobile 9876543210'
+    config:
+      regional_packs.india: true
+    expect:
+      rules:
+        - 8011030
+  -
+    id: 8166243-e63160
+    title: 'Aadhaar Number Detected'
+    rule: 8166243
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: 'aadhaar 234123412346'
+    config:
+      regional_packs.india: true
+    expect:
+      rules:
+        - 8166243
+  -
+    id: 8191232-da0c64
+    title: 'PAN Number Detected'
+    rule: 8191232
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: pan_number=ABCDE1234F
+    config:
+      regional_packs.india: true
+    expect:
+      rules:
+        - 8191232
+  -
+    id: 8673678-7c0027
+    title: 'Bank Account Number Detected'
+    rule: 8673678
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: 'account 123456789012'
+    config:
+      regional_packs.india: true
+    expect:
+      rules:
+        - 8673678
+  -
+    id: 8876302-1acf8f
+    title: 'IFSC Code Detected'
+    rule: 8876302
+    request:
+      method: GET
+      path: /corpus
+      query:
+        q: 'ifsc SBIN0001234'
+    config:
+      regional_packs.india: true
+    expect:
+      rules:
+        - 8876302
