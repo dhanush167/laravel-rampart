@@ -148,7 +148,10 @@ class PatternCatalogue
             '/\w+\/\*[^*]*\*\/\w+/' => 'SQL Comment Evasion',
             '/%25[0-9a-fA-F]{2}/i' => 'Double URL Encoding',
             '/&#x?[0-9a-fA-F]+;/i' => 'HTML Entity Encoding Evasion',
-            '/\\\\u00[0-9a-fA-F]{2}/i' => 'Unicode Escape Evasion',
+            // ASCII only. JSON writes every accented letter and "£" this way
+            // (\u00e9, \u00a3), and hides nothing by it: there is no attack to
+            // spell with characters above 7F.
+            '/\\\\u00[0-7][0-9a-fA-F]/i' => 'Unicode Escape Evasion',
             '/%u[0-9a-fA-F]{4}/i' => 'IIS Unicode Encoding Evasion',
 
             // Overlong UTF-8: %c0%af is "/" to a lenient decoder and nothing to

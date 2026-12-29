@@ -362,9 +362,9 @@ cases:
       rules:
         - 8794187
   -
-    id: 8801361-83e27c
+    id: 8957373-83e27c
     title: 'Web Shell Signature'
-    rule: 8801361
+    rule: 8957373
     request:
       method: GET
       path: /corpus
@@ -372,7 +372,7 @@ cases:
         q: 'c99shell upload'
     expect:
       rules:
-        - 8801361
+        - 8957373
   -
     id: 8808887-2cc6fc
     title: 'Command Line Tool (wget)'

@@ -102,6 +102,11 @@ class AttackCorpusTest extends FirewallTestCase
         } elseif (isset($request['body'])) {
             $content = (string) self::expand($request['body']);
             $server['CONTENT_TYPE'] = (string) ($request['content_type'] ?? 'text/plain');
+        } elseif (isset($request['form']) && !isset($request['files'])) {
+            // As a browser sends it. Without the encoded body a form skips the
+            // rules that read the request before it is decoded.
+            $content = http_build_query((array) self::expand($request['form']));
+            $server['CONTENT_TYPE'] = 'application/x-www-form-urlencoded';
         }
 
         if ($content !== null) {

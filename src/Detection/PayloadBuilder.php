@@ -539,11 +539,35 @@ class PayloadBuilder
         }
 
         $body = $this->rawBody($request);
+        if (str_contains(strtolower((string) $request->header('Content-Type', '')), 'application/x-www-form-urlencoded')) {
+            $body = $this->withoutTypedLineBreaks($body);
+        }
         if ($body !== '') {
             $parts[] = $body;
         }
 
         return implode("\n", $parts);
+    }
+
+    /**
+     * An urlencoded form body without the line breaks a person types.
+     *
+     * %0D%0A is how a browser sends Enter in a textarea, so in a form it is not
+     * an injection by itself, as it is in a URL. It stays where a header follows
+     * it that nobody types into a message and that response splitting and mail
+     * injection need. Headers that read as ordinary words ("Location:", "To:")
+     * are left out: they start a line in real messages.
+     *
+     * A break that was encoded twice, or typed as "%0a", is still seen: this
+     * looks at one layer of encoding only.
+     */
+    private function withoutTypedLineBreaks(string $body): string
+    {
+        return preg_replace(
+            '/(?:%0d)?%0a(?!(?:\+|%20|%09){0,8}(?:(?:set-cookie|bcc|content-(?:type|length|disposition|transfer-encoding)|transfer-encoding|mime-version)(?:\+|%20|%09){0,8}(?:%3a|:)|http(?:%2f|\/)\d))/i',
+            '+',
+            $body
+        ) ?? $body;
     }
 
     private function rawBody(Request $request): string

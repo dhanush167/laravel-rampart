@@ -229,6 +229,9 @@ return [
         'severity' => 'medium',
         'paranoia' => 3,
         'category' => 'cmd',
+        // Not the headers, where "; " is the ordinary separator: "*/*; q=0.8", and the
+        // User-Agent of most crawlers. The rules that name a command still read them.
+        'contexts' => ['path', 'query', 'body', 'cookies', 'referer'],
     ],
     [
         'id' => 160003,

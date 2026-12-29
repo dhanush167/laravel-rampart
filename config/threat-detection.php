@@ -1094,7 +1094,9 @@ return [
         '/\/admin\/\d+/i' => 'Admin ID Enumeration',
 
         // Malware & Web Shells
-        '/c99|r57|b374k|wso|c100/i' => 'Web Shell Signature',
+        // The names are three letters long and turn up in random ids, so they
+        // count only as the start of a word, and as a shell or a script file.
+        '/(?<![a-z0-9])(?:b374k|(?:c99|r57|c100|wso)(?:[\w.-]{0,12}(?:shell|\.(?:php\d?|phtml|phar|txt)\b)|[ +]shell))/i' => 'Web Shell Signature',
         '/FilesMan/i' => 'File Manager Shell',
         '/eval\s*\(\s*base64_decode/i' => 'Encoded Eval Execution',
 

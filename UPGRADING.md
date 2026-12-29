@@ -125,6 +125,9 @@ detail, in the order the changes were made:
 18. **Rows now say who was signed in**, also when `FirewallMiddleware` is global. It used to
     leave `user_id` empty, because it runs before the session starts. If your users are keyed by
     UUID or ULID, the column has to be able to hold that ([Database](#6-database), below).
+19. **Published config? Replace the `Web Shell Signature` line in `custom_patterns`** with the one in
+    the shipped file. The old pattern (`/c99|r57|b374k|wso|c100/i`) matches random ids, and in
+    enforce mode refuses the visitors who send them.
 
 
 ## From `jayanta/laravel-threat-detection` 1.9.x

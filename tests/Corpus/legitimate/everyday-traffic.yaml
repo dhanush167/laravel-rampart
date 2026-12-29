@@ -216,3 +216,29 @@ cases:
       method: POST
       path: /settings/password
       form: { current_password: 'Old-Passw0rd!', password: 'N3w-Passw0rd!x', password_confirmation: 'N3w-Passw0rd!x' }
+
+  - id: contact-message-lines
+    title: 'A contact message of several lines, with an accent and a price'
+    request:
+      method: POST
+      path: /contact
+      form: { name: 'Zoë Müller', email: 'zoe@example.test', message: "Hello,\r\n\r\nIs a room £90 a night in May?\r\nMerci, Zoë" }
+
+  - id: crawler-user-agent
+    title: 'An AI assistant fetching a page for its user'
+    request:
+      method: GET
+      path: /promotion
+      headers:
+        User-Agent: 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot'
+        Accept: 'text/html, */*; q=0.8'
+    allow:
+      910040: 'Says which assistant came, at low severity. Worth recording, never refused.'
+
+  - id: ids-that-spell-a-shell
+    title: 'Random ids that contain the name of a web shell'
+    request:
+      method: GET
+      path: /
+      query: { sa: X, ved: 2ahUKEwsOabC99x }
+      headers: { If-None-Match: '"c99f01a2"', Traceparent: '00-4bf92f3577b34da6a3ce929d0c99e736-00f067aa0ba902b7-01' }

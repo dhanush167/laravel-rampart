@@ -256,6 +256,33 @@ saved are kept.
 - The guide said that a rate limit or a login lock can be excluded like a detection. That only
   keeps it out of the log; the numbers of the limit are what to change.
 
+### Real visitors that enforce mode refused
+
+Found in the log of a live site. Each has a test with the request, and one with the attack
+the rule is there for.
+
+#### Fixed
+
+- **A form message with a line break is no longer refused.** A browser sends Enter as `%0D%0A`,
+  which `CRLF Injection` and `LF Injection` took for an attack. In a form they now need a header
+  to follow that belongs to response splitting or mail injection (`Set-Cookie:`, `Bcc:`,
+  `Content-Type:` and the like). In a URL a line break is reported as before.
+- **Accented letters and signs such as `£` are no longer refused.** JSON writes them as `\u00e9`,
+  and `Unicode Escape Evasion` matched that. It now looks for escaped ASCII only.
+- **Random ids are no longer taken for a web shell.** `Web Shell Signature` matched `c99`, `wso`
+  and the like anywhere, so in links, cookies, ETags and trace ids. It now needs the start of a word
+  and a shell or script file (`c99shell`, `wso2.5.php`, `r57.txt`), or `b374k`. The name of a shell
+  alone (`?x=c99`) is not reported any more.
+- **Crawlers are no longer recorded as `Command Chain Injection`.** That rule does not read the
+  headers now, where `; ` is a separator. The rules that name a command still do.
+- **No-break spaces are read as spaces**, so `UNION SELECT` spaced with them is found for what it is.
+
+#### Changed
+
+- The id of `Web Shell Signature` is now `8957373` (was `8801361`): it is derived from the pattern.
+  An exclusion made with `--rule=8801361` no longer applies, and is not likely to be needed.
+- The request corpora send a form as a browser does, encoded and with its length.
+
 ### Exclusions that last, and what enforce mode lets through
 
 #### Security

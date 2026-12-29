@@ -45,7 +45,7 @@ cases:
       method: GET
       path: /corpus
       query:
-        q: \u009B
+        q: \u003cscript\u003e
     expect:
       rules:
         - 900004

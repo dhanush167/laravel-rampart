@@ -159,7 +159,8 @@ class Normalizer
      * The ASCII character a code point stands in for, if any: itself below 128,
      * or the fullwidth form (U+FF01 to U+FF5E) of an ASCII character. NFKC
      * folds those to ASCII, so a browser or a framework may well read
-     * "＜script＞" as a script tag. Null for everything else.
+     * "＜script＞" as a script tag. A no-break space is a space, or it would
+     * hide the words of a statement from every rule. Null for everything else.
      */
     private static function asciiFor(int $code): ?string
     {
@@ -169,6 +170,10 @@ class Normalizer
 
         if ($code >= 0xFF01 && $code <= 0xFF5E) {
             return chr($code - 0xFEE0);
+        }
+
+        if ($code === 0xA0) {
+            return ' ';
         }
 
         return null;
